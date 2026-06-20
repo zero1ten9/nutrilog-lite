@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriLog Lite</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <p class="eyebrow">NutriLog Lite</p>
+      <h1>로그인</h1>
+      <p class="subtitle">식단 기록을 시작하려면 로그인하거나 새 계정을 만들어주세요.</p>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active" type="button">로그인</button>
+        <button id="signupTab" class="tab" type="button">회원가입</button>
+      </div>
+
+      <form id="authForm">
+        <div class="form-row">
+          <label for="authEmail">이메일</label>
+          <input id="authEmail" type="email" placeholder="example@email.com" required />
+        </div>
+
+        <div class="form-row">
+          <label for="authPassword">비밀번호</label>
+          <input id="authPassword" type="password" placeholder="영문+숫자 8자 이상" required />
+        </div>
+
+        <div id="profileFields" class="profile-fields hidden">
+          <div class="form-row two">
+            <div>
+              <label for="height">키(cm)</label>
+              <input id="height" type="number" min="100" placeholder="165" />
+            </div>
+            <div>
+              <label for="weight">체중(kg)</label>
+              <input id="weight" type="number" min="30" placeholder="55" />
+            </div>
+          </div>
+
+          <div class="form-row two">
+            <div>
+              <label for="age">나이</label>
+              <input id="age" type="number" min="10" placeholder="20" />
+            </div>
+            <div>
+              <label for="goal">목표</label>
+              <select id="goal">
+                <option value="다이어트">다이어트</option>
+                <option value="유지">유지</option>
+                <option value="증량">증량</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="authMessage" class="auth-message"></div>
+        <button id="authSubmitBtn" class="primary full" type="submit">로그인</button>
+      </form>
+
+      <p class="demo-note">
+        과제 제출용 데모입니다. 계정 정보와 식단 기록은 서버가 아니라 현재 브라우저의 localStorage에 저장됩니다.
+      </p>
+    </div>
+  </section>
+
+  <section id="appScreen" class="hidden">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Vibe Coding Final Project</p>
+        <h1>NutriLog Lite</h1>
+        <p id="welcomeText" class="subtitle">먹은 음식을 기록하고, 오늘의 칼로리와 영양소를 한눈에 확인하는 간단한 식단 트래커</p>
+      </div>
+      <div class="target-card">
+        <div class="top-actions">
+          <strong id="userEmailText"></strong>
+          <button id="logoutBtn" class="ghost small" type="button">로그아웃</button>
+        </div>
+        <label for="targetCalories">하루 목표 칼로리</label>
+        <div class="target-input">
+          <input id="targetCalories" type="number" min="500" step="50" />
+          <span>kcal</span>
+        </div>
+        <button id="saveTargetBtn" type="button">목표 저장</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="grid">
+        <article class="panel input-panel">
+          <h2>음식 기록하기</h2>
+          <form id="foodForm">
+            <div class="form-row">
+              <label for="foodName">음식명</label>
+              <input id="foodName" list="foodList" placeholder="예: 김밥, 바나나, 닭가슴살" autocomplete="off" required />
+              <datalist id="foodList"></datalist>
+            </div>
+
+            <div class="form-row two">
+              <div>
+                <label for="grams">먹은 양(g)</label>
+                <input id="grams" type="number" min="1" placeholder="100" required />
+              </div>
+              <div>
+                <label for="meal">끼니</label>
+                <select id="meal" required>
+                  <option value="아침">아침</option>
+                  <option value="점심">점심</option>
+                  <option value="저녁">저녁</option>
+                  <option value="간식">간식</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row two">
+              <div>
+                <label for="date">날짜</label>
+                <input id="date" type="date" required />
+              </div>
+              <div>
+                <label for="customKcal">직접 칼로리 입력(선택)</label>
+                <input id="customKcal" type="number" min="1" placeholder="100g당 kcal" />
+              </div>
+            </div>
+
+            <div id="preview" class="preview">음식을 입력하면 예상 칼로리가 표시됩니다.</div>
+            <button class="primary" type="submit">기록 저장</button>
+          </form>
+        </article>
+
+        <article class="panel dashboard">
+          <h2>오늘의 대시보드</h2>
+          <div class="stats">
+            <div>
+              <span class="stat-label">섭취</span>
+              <strong id="todayCalories">0</strong>
+              <small>kcal</small>
+            </div>
+            <div>
+              <span class="stat-label">남은/초과</span>
+              <strong id="remainingCalories">0</strong>
+              <small>kcal</small>
+            </div>
+            <div>
+              <span class="stat-label">달성률</span>
+              <strong id="progressRate">0%</strong>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="calorieChart" aria-label="목표 칼로리 대비 섭취량 차트"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid lower">
+        <article class="panel">
+          <h2>영양소 현황</h2>
+          <div class="chart-wrap wide">
+            <canvas id="macroChart" aria-label="탄수화물 단백질 지방 막대그래프"></canvas>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-title">
+            <h2>끼니별 기록</h2>
+            <button id="clearTodayBtn" type="button" class="ghost">오늘 기록 삭제</button>
+          </div>
+          <div id="mealLists" class="meal-lists"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <p>NutriLog Lite는 PRD의 핵심 아이디어를 바탕으로 만든 정적 웹앱입니다. 데이터는 브라우저 localStorage에 저장됩니다.</p>
+    </footer>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
